@@ -1,0 +1,3086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football League Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <style>
+        :root {
+            --primary: #1a3a6c;
+            --secondary: #e63946;
+            --accent: #457b9d;
+            --light: #f1faee;
+            --dark: #1d3557;
+            --gray: #8d99ae;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--dark));
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo img {
+            height: 50px;
+            width: auto;
+            display: block;
+            transition: all 0.3s ease;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .header-logo-area {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 2px dashed rgba(255,255,255,0.3);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .header-logo-area:hover {
+            background-color: rgba(255,255,255,0.2);
+            border-color: white;
+        }
+        
+        .header-logo-area img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        nav a:hover, nav a.active {
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        .admin-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .admin-btn {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .admin-btn:hover {
+            background-color: #c1121f;
+        }
+        
+        /* Main Content */
+        main {
+            padding: 30px 0;
+        }
+        
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .page-title {
+            color: var(--primary);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .edit-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        /* Home Page - Slider */
+        .slider-container {
+            position: relative;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .slider {
+            display: flex;
+            transition: transform 0.5s ease;
+        }
+        
+        .slide {
+            min-width: 100%;
+            height: 400px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        
+        .slide-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            color: white;
+            padding: 30px;
+        }
+        
+        .slide-content h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .slider-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+        }
+        
+        .slider-btn {
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .slider-btn:hover {
+            background: rgba(0,0,0,0.8);
+        }
+        
+        .slider-dots {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+        }
+        
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .dot.active {
+            background: white;
+        }
+        
+        /* Teams Page */
+        .teams-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 992px) {
+            .teams-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .teams-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .teams-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .team-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .team-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        
+        .team-logo {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 15px;
+            background-color: #f0f0f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .team-logo img {
+            max-width: 80%;
+            max-height: 80%;
+        }
+        
+        .team-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        /* Fixtures & Results - 3 Columns */
+        .matches-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        
+        @media (max-width: 992px) {
+            .matches-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .matches-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .match-day {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .match-day-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .match {
+            display: flex;
+            flex-direction: column;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .match:last-child {
+            border-bottom: none;
+        }
+        
+        .match-date {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .match-venue {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        
+        .match-teams {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .team {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 40%;
+        }
+        
+        .team-logo-small {
+            width: 35px;
+            height: 35px;
+            background-color: #f0f0f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .team-logo-small img {
+            max-width: 80%;
+            max-height: 80%;
+        }
+        
+        .match-score {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .match-status {
+            background-color: var(--secondary);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            align-self: flex-end;
+        }
+        
+        .match-status.upcoming {
+            background-color: var(--accent);
+        }
+        
+        /* Standings Table */
+        .standings-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .standings-table th {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .standings-table td {
+            padding: 12px 10px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .standings-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .standings-table tr:hover {
+            background-color: #f0f8ff;
+        }
+        
+        .team-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+        }
+        
+        .position {
+            font-weight: 700;
+            width: 30px;
+        }
+        
+        .form-indicator {
+            display: inline-block;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            line-height: 25px;
+            text-align: center;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .form-w { background-color: #2a9d8f; }
+        .form-d { background-color: #e9c46a; color: #333; }
+        .form-l { background-color: #e76f51; }
+        
+        /* Top Scorers & Disciplinary */
+        .scorers-list, .disciplinary-list {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .scorer-item, .disciplinary-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .scorer-item:last-child, .disciplinary-item:last-child {
+            border-bottom: none;
+        }
+        
+        .player-photo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            overflow: hidden;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+        
+        .player-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .player-info {
+            flex: 1;
+        }
+        
+        .player-name {
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+        
+        .player-club {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+        
+        .player-stats {
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        /* Contacts */
+        .contact-info {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .contact-icon {
+            width: 50px;
+            height: 50px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .contact-details h3 {
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+        
+        /* Admin Panel */
+        .admin-panel {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        
+        .admin-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .admin-section:last-child {
+            border-bottom: none;
+        }
+        
+        .admin-section h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background-color: #3a6a8a;
+        }
+        
+        .btn-danger {
+            background-color: var(--secondary);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c1121f;
+        }
+        
+        .btn-success {
+            background-color: #2a9d8f;
+        }
+        
+        .btn-success:hover {
+            background-color: #21867a;
+        }
+        
+        /* Drag and Drop for Images */
+        .drop-zone {
+            border: 2px dashed #ddd;
+            padding: 20px;
+            text-align: center;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #f8f9fa;
+        }
+        
+        .drop-zone:hover {
+            border-color: var(--accent);
+            background-color: #e9f5f0;
+        }
+        
+        .drop-zone.drag-over {
+            border-color: var(--accent);
+            background-color: #e9f5f0;
+        }
+        
+        .upload-message {
+            margin-top: 10px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .uploaded-images {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .uploaded-image {
+            position: relative;
+            width: 150px;
+            height: 100px;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .uploaded-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .remove-image {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background-color: rgba(255,255,255,0.8);
+            color: #333;
+            border: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .remove-image:hover {
+            background-color: rgba(255,255,255,1);
+        }
+        
+        /* Login Form */
+        .login-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .login-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .login-form h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--primary);
+        }
+        
+        .login-form .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #777;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .social-links a {
+            color: white;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .social-links a:hover {
+            color: var(--accent);
+        }
+        
+        .copyright {
+            margin-top: 20px;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        
+        /* Team Editor */
+        .team-editor {
+            display: none;
+            margin-bottom: 20px;
+        }
+        
+        .team-editor.active {
+            display: block;
+        }
+        
+        .team-inputs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        
+        .team-inputs input[type="text"] {
+            flex: 1;
+        }
+        
+        .team-image-preview {
+            width: 80px;
+            height: 80px;
+            background-color: #f0f0f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .team-image-preview img {
+            max-width: 80%;
+            max-height: 80%;
+        }
+        
+        .team-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .team-delete-btn {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .team-save-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        /* Standings Calculator */
+        .standings-calculator {
+            margin-bottom: 20px;
+        }
+        
+        .match-result {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .match-result select, .match-result input {
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .result-input {
+            width: 60px;
+            text-align: center;
+        }
+        
+        .add-match-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        /* Edit Mode Indicators */
+        .edit-mode-indicator {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background-color: var(--secondary);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 4px;
+            font-weight: 500;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            z-index: 99;
+            display: none;
+        }
+        
+        .edit-mode-indicator.active {
+            display: block;
+        }
+        
+        /* Scorer and Disciplinary Editors */
+        .scorer-editor, .disciplinary-editor {
+            display: none;
+            margin-bottom: 20px;
+        }
+        
+        .scorer-editor.active, .disciplinary-editor.active {
+            display: block;
+        }
+        
+        .scorer-inputs, .disciplinary-inputs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .scorer-inputs input[type="text"], .disciplinary-inputs input[type="text"] {
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .scorer-image-preview, .disciplinary-image-preview {
+            width: 80px;
+            height: 80px;
+            background-color: #f0f0f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .scorer-image-preview img, .disciplinary-image-preview img {
+            max-width: 80%;
+            max-height: 80%;
+        }
+        
+        .scorer-actions, .disciplinary-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .scorer-delete-btn, .disciplinary-delete-btn {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .scorer-save-btn, .disciplinary-save-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        /* Header Logo Upload */
+        .header-logo-upload {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .header-logo-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .header-logo-form h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--primary);
+        }
+        
+        .header-logo-form .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #777;
+        }
+        
+        /* Empty state messages */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+        
+        .empty-state p {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        
+        /* Contact Editor */
+        .contact-editor {
+            display: none;
+            margin-bottom: 20px;
+        }
+        
+        .contact-editor.active {
+            display: block;
+        }
+        
+        /* Data Persistence Notice */
+        .data-notice {
+            background-color: #e3f2fd;
+            border-left: 4px solid var(--accent);
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        
+        .data-notice h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .data-notice ul {
+            padding-left: 20px;
+        }
+        
+        .data-notice li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Modal -->
+    <div class="login-container" id="loginModal">
+        <div class="login-form">
+            <button class="close-btn" id="closeLogin">&times;</button>
+            <h2>Admin Login</h2>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" class="form-control" placeholder="Enter username">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" class="form-control" placeholder="Enter password">
+            </div>
+            <button class="btn" id="loginBtn">Login</button>
+        </div>
+    </div>
+
+    <!-- Header Logo Upload Modal -->
+    <div class="header-logo-upload" id="headerLogoModal">
+        <div class="header-logo-form">
+            <button class="close-btn" id="closeHeaderLogo">&times;</button>
+            <h2>Upload Header Logo</h2>
+            <div class="drop-zone" id="headerLogoDropZone">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Drag & drop your logo here or click to upload</p>
+                <p class="upload-message">(Recommended size: 200x200px)</p>
+            </div>
+            <div class="uploaded-images" id="headerLogoPreview">
+                <!-- Uploaded logo will appear here -->
+            </div>
+            <button class="btn" id="updateHeaderLogoBtn">Update Logo</button>
+        </div>
+    </div>
+
+    <!-- Edit Mode Indicator -->
+    <div class="edit-mode-indicator" id="editModeIndicator">
+        <i class="fas fa-lock-open"></i> Edit Mode Active
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo-container">
+                <div class="header-logo-area" id="headerLogoArea">
+                    <i class="fas fa-image"></i>
+                </div>
+                <div class="logo">
+                    <h1 id="leagueName">Football League</h1>
+                </div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="nav-link active" data-page="home">Home</a></li>
+                    <li><a href="#" class="nav-link" data-page="teams">Teams</a></li>
+                    <li><a href="#" class="nav-link" data-page="fixtures">Fixtures</a></li>
+                    <li><a href="#" class="nav-link" data-page="results">Results</a></li>
+                    <li><a href="#" class="nav-link" data-page="standings">Standings</a></li>
+                    <li><a href="#" class="nav-link" data-page="scorers">Top Scorers</a></li>
+                    <li><a href="#" class="nav-link" data-page="disciplinary">Disciplinary</a></li>
+                    <li><a href="#" class="nav-link" data-page="contacts">Contacts</a></li>
+                </ul>
+            </nav>
+            <div class="admin-controls">
+                <button class="admin-btn" id="adminLoginBtn">Admin Login</button>
+                <button class="admin-btn" id="logoutBtn" style="display: none;">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Home Page -->
+        <section class="page active" id="home">
+            <h2 class="page-title">Home</h2>
+            <div class="data-notice">
+                <h3>Data Persistence Notice</h3>
+                <p>All data is stored in your browser's local storage:</p>
+                <ul>
+                    <li>Data persists between browser sessions</li>
+                    <li>Data is available on any device using the same browser</li>
+                    <li>Data will be lost if you clear browser data</li>
+                </ul>
+            </div>
+            <div class="slider-container">
+                <div class="slider" id="slider">
+                    <!-- Images will be populated by JavaScript -->
+                </div>
+                <div class="slider-nav">
+                    <button class="slider-btn" id="prevBtn"><i class="fas fa-chevron-left"></i></button>
+                    <button class="slider-btn" id="nextBtn"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div class="slider-dots" id="sliderDots"></div>
+            </div>
+        </section>
+
+        <!-- Teams Page -->
+        <section class="page" id="teams">
+            <h2 class="page-title">Teams</h2>
+            <div class="teams-grid" id="teamsGrid">
+                <!-- Teams will be populated by JavaScript -->
+                <div class="empty-state">
+                    <i class="fas fa-users"></i>
+                    <p>No teams added yet</p>
+                    <p>Login as admin to add teams</p>
+                </div>
+            </div>
+            <div class="team-editor" id="teamEditor">
+                <div class="team-inputs">
+                    <input type="text" id="newTeamName" placeholder="Team Name" class="form-control">
+                    <div class="team-image-preview" id="teamImagePreview">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    <button class="btn" id="addTeamBtn">Add Team</button>
+                </div>
+                <div class="team-actions">
+                    <button class="btn btn-success" id="saveTeamsBtn">Save All Teams</button>
+                    <button class="btn btn-danger" id="cancelTeamEditBtn">Cancel</button>
+                </div>
+            </div>
+            <button class="edit-btn" id="editTeamsBtn">Edit Teams</button>
+        </section>
+
+        <!-- Fixtures Page -->
+        <section class="page" id="fixtures">
+            <h2 class="page-title">Fixtures</h2>
+            <div class="matches-container" id="fixturesContainer">
+                <!-- Fixtures will be populated by JavaScript in 3 columns -->
+                <div class="empty-state">
+                    <i class="fas fa-calendar-alt"></i>
+                    <p>No fixtures scheduled yet</p>
+                    <p>Login as admin to add fixtures</p>
+                </div>
+            </div>
+            <div class="standings-calculator" id="fixturesCalculator">
+                <div class="match-result">
+                    <select id="fixtureHomeTeamSelect">
+                        <option value="">Select team</option>
+                    </select>
+                    <span>vs</span>
+                    <select id="fixtureAwayTeamSelect">
+                        <option value="">Select team</option>
+                    </select>
+                    <input type="date" id="fixtureDate" class="form-control">
+                    <input type="text" id="fixtureVenue" placeholder="Venue" class="form-control">
+                    <button class="add-match-btn" id="addFixtureBtn">Add Fixture</button>
+                </div>
+                <button class="btn" id="updateFixturesBtn">Update Fixtures</button>
+            </div>
+            <button class="edit-btn" id="editFixturesBtn">Edit Fixtures</button>
+        </section>
+
+        <!-- Results Page -->
+        <section class="page" id="results">
+            <h2 class="page-title">Results</h2>
+            <div class="matches-container" id="resultsContainer">
+                <!-- Results will be populated by JavaScript in 3 columns -->
+                <div class="empty-state">
+                    <i class="fas fa-trophy"></i>
+                    <p>No results recorded yet</p>
+                    <p>Login as admin to add results</p>
+                </div>
+            </div>
+            <div class="standings-calculator" id="resultsCalculator">
+                <div class="match-result">
+                    <select id="resultHomeTeamSelect">
+                        <option value="">Select team</option>
+                    </select>
+                    <span>vs</span>
+                    <select id="resultAwayTeamSelect">
+                        <option value="">Select team</option>
+                    </select>
+                    <input type="number" id="resultHomeScore" class="result-input" placeholder="0" min="0">
+                    <input type="number" id="resultAwayScore" class="result-input" placeholder="0" min="0">
+                    <button class="add-match-btn" id="addResultBtn">Add Result</button>
+                </div>
+                <button class="btn" id="calculateStandingsBtn">Calculate Standings</button>
+            </div>
+            <button class="edit-btn" id="editResultsBtn">Edit Results</button>
+        </section>
+
+        <!-- Standings Page -->
+        <section class="page" id="standings">
+            <h2 class="page-title">League Standings</h2>
+            <table class="standings-table" id="standingsTable">
+                <thead>
+                    <tr>
+                        <th>Pos</th>
+                        <th>Team</th>
+                        <th>P</th>
+                        <th>W</th>
+                        <th>D</th>
+                        <th>L</th>
+                        <th>F</th>
+                        <th>A</th>
+                        <th>GD</th>
+                        <th>Pts</th>
+                        <th>Form</th>
+                    </tr>
+                </thead>
+                <tbody id="standingsBody">
+                    <!-- Standings will be populated by JavaScript -->
+                    <tr>
+                        <td colspan="11" class="empty-state">
+                            <i class="fas fa-table"></i>
+                            <p>No standings available yet</p>
+                            <p>Add teams and results to generate standings</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Top Scorers Page -->
+        <section class="page" id="scorers">
+            <h2 class="page-title">Top Scorers</h2>
+            <div class="scorers-list" id="scorersList">
+                <!-- Scorers will be populated by JavaScript -->
+                <div class="empty-state">
+                    <i class="fas fa-futbol"></i>
+                    <p>No scorers added yet</p>
+                    <p>Login as admin to add scorers</p>
+                </div>
+            </div>
+            <div class="scorer-editor" id="scorerEditor">
+                <div class="scorer-inputs">
+                    <div class="scorer-image-preview" id="scorerImagePreview">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    <input type="text" id="newScorerName" placeholder="Player Name" class="form-control">
+                    <input type="text" id="newScorerClub" placeholder="Club" class="form-control">
+                    <input type="number" id="newScorerGoals" placeholder="Goals" class="form-control" min="0">
+                    <button class="btn" id="addScorerBtn">Add Scorer</button>
+                </div>
+                <div class="scorer-actions">
+                    <button class="btn btn-success" id="saveScorersBtn">Save All Scorers</button>
+                    <button class="btn btn-danger" id="cancelScorerEditBtn">Cancel</button>
+                </div>
+            </div>
+            <button class="edit-btn" id="editScorersBtn">Edit Scorers</button>
+        </section>
+
+        <!-- Disciplinary Page -->
+        <section class="page" id="disciplinary">
+            <h2 class="page-title">Disciplinary Records</h2>
+            <div class="disciplinary-list" id="disciplinaryList">
+                <!-- Disciplinary records will be populated by JavaScript -->
+                <div class="empty-state">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>No disciplinary records added yet</p>
+                    <p>Login as admin to add records</p>
+                </div>
+            </div>
+            <div class="disciplinary-editor" id="disciplinaryEditor">
+                <div class="disciplinary-inputs">
+                    <div class="disciplinary-image-preview" id="disciplinaryImagePreview">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    <input type="text" id="newDisciplinaryName" placeholder="Player Name" class="form-control">
+                    <input type="text" id="newDisciplinaryClub" placeholder="Club" class="form-control">
+                    <select id="disciplinaryCardType" class="form-control">
+                        <option value="Yellow">Yellow Card</option>
+                        <option value="Red">Red Card</option>
+                    </select>
+                    <button class="btn" id="addDisciplinaryBtn">Add Record</button>
+                </div>
+                <div class="disciplinary-actions">
+                    <button class="btn btn-success" id="saveDisciplinaryBtn">Save All Records</button>
+                    <button class="btn btn-danger" id="cancelDisciplinaryEditBtn">Cancel</button>
+                </div>
+            </div>
+            <button class="edit-btn" id="editDisciplinaryBtn">Edit Records</button>
+        </section>
+
+        <!-- Contacts Page -->
+        <section class="page" id="contacts">
+            <h2 class="page-title">Contact Information</h2>
+            <div class="contact-info" id="contactInfo">
+                <!-- Contact info will be populated by JavaScript -->
+                <div class="empty-state">
+                    <i class="fas fa-address-book"></i>
+                    <p>Contact information not available</p>
+                    <p>Login as admin to add contact details</p>
+                </div>
+            </div>
+            <div class="contact-editor" id="contactEditor">
+                <div class="form-group">
+                    <label for="editAddress">Address</label>
+                    <input type="text" id="editAddress" class="form-control" placeholder="Enter address">
+                </div>
+                <div class="form-group">
+                    <label for="editPhone">Phone</label>
+                    <input type="text" id="editPhone" class="form-control" placeholder="Enter phone number">
+                </div>
+                <div class="form-group">
+                    <label for="editEmail">Email</label>
+                    <input type="email" id="editEmail" class="form-control" placeholder="Enter email">
+                </div>
+                <div class="form-group">
+                    <label for="editHours">Office Hours</label>
+                    <input type="text" id="editHours" class="form-control" placeholder="Enter office hours">
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-success" id="saveContactsBtn">Save Contacts</button>
+                    <button class="btn btn-danger" id="cancelContactsBtn">Cancel</button>
+                </div>
+            </div>
+            <button class="edit-btn" id="editContactsBtn">Edit Contacts</button>
+        </section>
+
+        <!-- Admin Panel -->
+        <section class="admin-panel" id="adminPanel" style="display: none;">
+            <h2 class="page-title">Admin Dashboard</h2>
+            
+            <div class="admin-section">
+                <h3>Customize League Name</h3>
+                <div class="form-group">
+                    <label for="leagueNameInput">League Name</label>
+                    <input type="text" id="leagueNameInput" class="form-control" value="Football League">
+                </div>
+                <button class="btn" id="updateLeagueNameBtn">Update Name</button>
+            </div>
+            
+            <div class="admin-section">
+                <h3>Manage Header Images</h3>
+                <div class="drop-zone" id="imageDropZone">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Drag & drop images here or click to upload</p>
+                    <p class="upload-message">(Recommended size: 1200x400px)</p>
+                </div>
+                <div class="uploaded-images" id="uploadedImages">
+                    <!-- Uploaded images will appear here -->
+                </div>
+                <button class="btn" id="updateHeaderImagesBtn">Update Header Images</button>
+            </div>
+            
+            <div class="admin-section">
+                <h3>Manage Teams</h3>
+                <div class="team-editor" id="adminTeamEditor">
+                    <div class="team-inputs">
+                        <input type="text" id="adminNewTeamName" placeholder="Team Name" class="form-control">
+                        <div class="team-image-preview" id="adminTeamImagePreview">
+                            <i class="fas fa-image"></i>
+                        </div>
+                        <button class="btn" id="adminAddTeamBtn">Add Team</button>
+                    </div>
+                    <div class="team-actions">
+                        <button class="btn btn-success" id="adminSaveTeamsBtn">Save All Teams</button>
+                        <button class="btn btn-danger" id="adminCancelTeamEditBtn">Cancel</button>
+                    </div>
+                </div>
+                <button class="edit-btn" id="adminEditTeamsBtn">Edit Teams</button>
+            </div>
+            
+            <div class="admin-section">
+                <h3>Manage Fixtures</h3>
+                <div class="standings-calculator" id="adminFixturesCalculator">
+                    <div class="match-result">
+                        <select id="adminFixtureHomeTeamSelect">
+                            <option value="">Select team</option>
+                        </select>
+                        <span>vs</span>
+                        <select id="adminFixtureAwayTeamSelect">
+                            <option value="">Select team</option>
+                        </select>
+                        <input type="date" id="adminFixtureDate" class="form-control">
+                        <input type="text" id="adminFixtureVenue" placeholder="Venue" class="form-control">
+                        <button class="add-match-btn" id="adminAddFixtureBtn">Add Fixture</button>
+                    </div>
+                    <button class="btn" id="adminUpdateFixturesBtn">Update Fixtures</button>
+                </div>
+                <button class="edit-btn" id="adminEditFixturesBtn">Edit Fixtures</button>
+            </div>
+            
+            <div class="admin-section">
+                <h3>Manage Results</h3>
+                <div class="standings-calculator" id="adminResultsCalculator">
+                    <div class="match-result">
+                        <select id="adminResultHomeTeamSelect">
+                            <option value="">Select team</option>
+                        </select>
+                        <span>vs</span>
+                        <select id="adminResultAwayTeamSelect">
+                            <option value="">Select team</option>
+                        </select>
+                        <input type="number" id="adminResultHomeScore" class="result-input" placeholder="0" min="0">
+                        <input type="number" id="adminResultAwayScore" class="result-input" placeholder="0" min="0">
+                        <button class="add-match-btn" id="adminAddResultBtn">Add Result</button>
+                    </div>
+                    <button class="btn" id="adminCalculateStandingsBtn">Calculate Standings</button>
+                </div>
+                <button class="edit-btn" id="adminEditResultsBtn">Edit Results</button>
+            </div>
+            
+            <div class="admin-section">
+                <h3>Manage Contacts</h3>
+                <div class="form-group">
+                    <label for="adminAddress">Address</label>
+                    <input type="text" id="adminAddress" class="form-control" placeholder="Enter address">
+                </div>
+                <div class="form-group">
+                    <label for="adminPhone">Phone</label>
+                    <input type="text" id="adminPhone" class="form-control" placeholder="Enter phone number">
+                </div>
+                <div class="form-group">
+                    <label for="adminEmail">Email</label>
+                    <input type="email" id="adminEmail" class="form-control" placeholder="Enter email">
+                </div>
+                <div class="form-group">
+                    <label for="adminHours">Office Hours</label>
+                    <input type="text" id="adminHours" class="form-control" placeholder="Enter office hours">
+                </div>
+                <button class="btn" id="adminUpdateContactsBtn">Update Contact Info</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-content">
+            <div class="social-links">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+            </div>
+            <p>© 2023 Football League Manager. All rights reserved.</p>
+            <p class="copyright">Designed for football enthusiasts and league administrators</p>
+        </div>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const navLinks = document.querySelectorAll('.nav-link');
+        const pages = document.querySelectorAll('.page');
+        const adminLoginBtn = document.getElementById('adminLoginBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const loginModal = document.getElementById('loginModal');
+        const closeLogin = document.getElementById('closeLogin');
+        const loginBtn = document.getElementById('loginBtn');
+        const adminPanel = document.getElementById('adminPanel');
+        const leagueNameElement = document.getElementById('leagueName');
+        const leagueNameInput = document.getElementById('leagueNameInput');
+        const updateLeagueNameBtn = document.getElementById('updateLeagueNameBtn');
+        const editModeIndicator = document.getElementById('editModeIndicator');
+        const headerLogoArea = document.getElementById('headerLogoArea');
+        const headerLogoModal = document.getElementById('headerLogoModal');
+        const closeHeaderLogo = document.getElementById('closeHeaderLogo');
+        const headerLogoDropZone = document.getElementById('headerLogoDropZone');
+        const headerLogoPreview = document.getElementById('headerLogoPreview');
+        const updateHeaderLogoBtn = document.getElementById('updateHeaderLogoBtn');
+        
+        // Image upload elements
+        const imageDropZone = document.getElementById('imageDropZone');
+        const uploadedImages = document.getElementById('uploadedImages');
+        const updateHeaderImagesBtn = document.getElementById('updateHeaderImagesBtn');
+        
+        // Header logo element
+        const headerLogo = document.getElementById('headerLogo');
+        
+        // Teams elements
+        const teamsGrid = document.getElementById('teamsGrid');
+        const editTeamsBtn = document.getElementById('editTeamsBtn');
+        const teamEditor = document.getElementById('teamEditor');
+        const newTeamName = document.getElementById('newTeamName');
+        const teamImagePreview = document.getElementById('teamImagePreview');
+        const addTeamBtn = document.getElementById('addTeamBtn');
+        const saveTeamsBtn = document.getElementById('saveTeamsBtn');
+        const cancelTeamEditBtn = document.getElementById('cancelTeamEditBtn');
+        
+        // Fixtures elements
+        const fixturesContainer = document.getElementById('fixturesContainer');
+        const fixtureHomeTeamSelect = document.getElementById('fixtureHomeTeamSelect');
+        const fixtureAwayTeamSelect = document.getElementById('fixtureAwayTeamSelect');
+        const fixtureDate = document.getElementById('fixtureDate');
+        const fixtureVenue = document.getElementById('fixtureVenue');
+        const addFixtureBtn = document.getElementById('addFixtureBtn');
+        const updateFixturesBtn = document.getElementById('updateFixturesBtn');
+        const editFixturesBtn = document.getElementById('editFixturesBtn');
+        
+        // Results elements
+        const resultsContainer = document.getElementById('resultsContainer');
+        const resultHomeTeamSelect = document.getElementById('resultHomeTeamSelect');
+        const resultAwayTeamSelect = document.getElementById('resultAwayTeamSelect');
+        const resultHomeScore = document.getElementById('resultHomeScore');
+        const resultAwayScore = document.getElementById('resultAwayScore');
+        const addResultBtn = document.getElementById('addResultBtn');
+        const calculateStandingsBtn = document.getElementById('calculateStandingsBtn');
+        const editResultsBtn = document.getElementById('editResultsBtn');
+        
+        // Standings elements
+        const standingsTable = document.getElementById('standingsTable');
+        const standingsBody = document.getElementById('standingsBody');
+        
+        // Scorers elements
+        const scorersList = document.getElementById('scorersList');
+        const editScorersBtn = document.getElementById('editScorersBtn');
+        const scorerEditor = document.getElementById('scorerEditor');
+        const scorerImagePreview = document.getElementById('scorerImagePreview');
+        const newScorerName = document.getElementById('newScorerName');
+        const newScorerClub = document.getElementById('newScorerClub');
+        const newScorerGoals = document.getElementById('newScorerGoals');
+        const addScorerBtn = document.getElementById('addScorerBtn');
+        const saveScorersBtn = document.getElementById('saveScorersBtn');
+        const cancelScorerEditBtn = document.getElementById('cancelScorerEditBtn');
+        
+        // Disciplinary elements
+        const disciplinaryList = document.getElementById('disciplinaryList');
+        const editDisciplinaryBtn = document.getElementById('editDisciplinaryBtn');
+        const disciplinaryEditor = document.getElementById('disciplinaryEditor');
+        const disciplinaryImagePreview = document.getElementById('disciplinaryImagePreview');
+        const newDisciplinaryName = document.getElementById('newDisciplinaryName');
+        const newDisciplinaryClub = document.getElementById('newDisciplinaryClub');
+        const disciplinaryCardType = document.getElementById('disciplinaryCardType');
+        const addDisciplinaryBtn = document.getElementById('addDisciplinaryBtn');
+        const saveDisciplinaryBtn = document.getElementById('saveDisciplinaryBtn');
+        const cancelDisciplinaryEditBtn = document.getElementById('cancelDisciplinaryEditBtn');
+        
+        // Contacts elements
+        const contactInfo = document.getElementById('contactInfo');
+        const editContactsBtn = document.getElementById('editContactsBtn');
+        const contactEditor = document.getElementById('contactEditor');
+        const editAddress = document.getElementById('editAddress');
+        const editPhone = document.getElementById('editPhone');
+        const editEmail = document.getElementById('editEmail');
+        const editHours = document.getElementById('editHours');
+        const saveContactsBtn = document.getElementById('saveContactsBtn');
+        const cancelContactsBtn = document.getElementById('cancelContactsBtn');
+        
+        // Admin panel elements
+        const adminEditTeamsBtn = document.getElementById('adminEditTeamsBtn');
+        const adminTeamEditor = document.getElementById('adminTeamEditor');
+        const adminNewTeamName = document.getElementById('adminNewTeamName');
+        const adminTeamImagePreview = document.getElementById('adminTeamImagePreview');
+        const adminAddTeamBtn = document.getElementById('adminAddTeamBtn');
+        const adminSaveTeamsBtn = document.getElementById('adminSaveTeamsBtn');
+        const adminCancelTeamEditBtn = document.getElementById('adminCancelTeamEditBtn');
+        const adminFixtureHomeTeamSelect = document.getElementById('adminFixtureHomeTeamSelect');
+        const adminFixtureAwayTeamSelect = document.getElementById('adminFixtureAwayTeamSelect');
+        const adminFixtureDate = document.getElementById('adminFixtureDate');
+        const adminFixtureVenue = document.getElementById('adminFixtureVenue');
+        const adminAddFixtureBtn = document.getElementById('adminAddFixtureBtn');
+        const adminUpdateFixturesBtn = document.getElementById('adminUpdateFixturesBtn');
+        const adminEditFixturesBtn = document.getElementById('adminEditFixturesBtn');
+        const adminResultHomeTeamSelect = document.getElementById('adminResultHomeTeamSelect');
+        const adminResultAwayTeamSelect = document.getElementById('adminResultAwayTeamSelect');
+        const adminResultHomeScore = document.getElementById('adminResultHomeScore');
+        const adminResultAwayScore = document.getElementById('adminResultAwayScore');
+        const adminAddResultBtn = document.getElementById('adminAddResultBtn');
+        const adminCalculateStandingsBtn = document.getElementById('adminCalculateStandingsBtn');
+        const adminEditResultsBtn = document.getElementById('adminEditResultsBtn');
+        const adminAddress = document.getElementById('adminAddress');
+        const adminPhone = document.getElementById('adminPhone');
+        const adminEmail = document.getElementById('adminEmail');
+        const adminHours = document.getElementById('adminHours');
+        const adminUpdateContactsBtn = document.getElementById('adminUpdateContactsBtn');
+        
+        // Sample data - all empty for clean start
+        let leagueData = {
+            name: "Football League",
+            headerLogo: "",
+            images: [],
+            teams: [],
+            fixtures: [],
+            results: [],
+            scorers: [],
+            disciplinary: [],
+            contacts: {
+                address: "",
+                phone: "",
+                email: "",
+                hours: ""
+            }
+        };
+
+        // Load data from localStorage on page load
+        function loadData() {
+            const savedData = localStorage.getItem('footballLeagueData');
+            if (savedData) {
+                try {
+                    leagueData = JSON.parse(savedData);
+                } catch (e) {
+                    console.error('Error parsing saved data:', e);
+                }
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            try {
+                localStorage.setItem('footballLeagueData', JSON.stringify(leagueData));
+            } catch (e) {
+                console.error('Error saving data:', e);
+                alert('Failed to save data. Please try again.');
+            }
+        }
+
+        // Navigation
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const pageId = link.getAttribute('data-page');
+                
+                // Update active nav link
+                navLinks.forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+                
+                // Show selected page
+                pages.forEach(page => {
+                    page.classList.remove('active');
+                    if (page.id === pageId) {
+                        page.classList.add('active');
+                    }
+                });
+                
+                // Hide admin panel when navigating
+                adminPanel.style.display = 'none';
+            });
+        });
+        
+        // Admin Login
+        adminLoginBtn.addEventListener('click', () => {
+            loginModal.style.display = 'flex';
+        });
+        
+        closeLogin.addEventListener('click', () => {
+            loginModal.style.display = 'none';
+        });
+        
+        loginBtn.addEventListener('click', () => {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username === 'admin' && password === 'admin123') {
+                loginModal.style.display = 'none';
+                adminLoginBtn.style.display = 'none';
+                logoutBtn.style.display = 'block';
+                adminPanel.style.display = 'block';
+                editModeIndicator.classList.add('active');
+                
+                // Show admin panel
+                pages.forEach(page => page.classList.remove('active'));
+                adminPanel.classList.add('active');
+            } else {
+                alert('Invalid credentials. Please try again.');
+            }
+        });
+        
+        logoutBtn.addEventListener('click', () => {
+            adminLoginBtn.style.display = 'block';
+            logoutBtn.style.display = 'none';
+            adminPanel.style.display = 'none';
+            editModeIndicator.classList.remove('active');
+            
+            // Show home page
+            pages.forEach(page => page.classList.remove('active'));
+            document.getElementById('home').classList.add('active');
+            document.querySelector('.nav-link[data-page="home"]').classList.add('active');
+        });
+        
+        // Update League Name
+        updateLeagueNameBtn.addEventListener('click', () => {
+            leagueData.name = leagueNameInput.value;
+            leagueNameElement.textContent = leagueData.name;
+            saveData();
+            alert('League name updated successfully!');
+        });
+        
+        // Header Logo Area Click
+        headerLogoArea.addEventListener('click', () => {
+            if (logoutBtn.style.display !== 'none') { // Only if logged in
+                headerLogoModal.style.display = 'flex';
+            }
+        });
+        
+        // Close Header Logo Modal
+        closeHeaderLogo.addEventListener('click', () => {
+            headerLogoModal.style.display = 'none';
+        });
+        
+        // Header Logo Upload
+        function initHeaderLogoUpload() {
+            headerLogoDropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                headerLogoDropZone.classList.remove('drag-over');
+                
+                if (e.dataTransfer.files.length > 0) {
+                    handleHeaderLogoFiles(e.dataTransfer.files);
+                }
+            });
+            
+            headerLogoDropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                headerLogoDropZone.classList.add('drag-over');
+            });
+            
+            headerLogoDropZone.addEventListener('dragleave', () => {
+                headerLogoDropZone.classList.remove('drag-over');
+            });
+            
+            headerLogoDropZone.addEventListener('click', () => {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'image/*';
+                input.onchange = (e) => {
+                    handleHeaderLogoFiles(e.target.files);
+                };
+                input.click();
+            });
+            
+            function handleHeaderLogoFiles(files) {
+                const file = files[0];
+                if (file && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        headerLogoPreview.innerHTML = '';
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        headerLogoPreview.appendChild(img);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        }
+        
+        initHeaderLogoUpload();
+        
+        // Update Header Logo
+        updateHeaderLogoBtn.addEventListener('click', () => {
+            const img = headerLogoPreview.querySelector('img');
+            if (img) {
+                leagueData.headerLogo = img.src;
+                headerLogoArea.innerHTML = `<img src="${img.src}" alt="Header Logo">`;
+                headerLogoModal.style.display = 'none';
+                saveData();
+                alert('Header logo updated successfully!');
+            } else {
+                alert('Please upload a logo first.');
+            }
+        });
+        
+        // Image Upload Functionality
+        function initImageUpload() {
+            let draggedFile = null;
+            
+            // Handle file drop
+            imageDropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                imageDropZone.classList.remove('drag-over');
+                
+                if (e.dataTransfer.files.length > 0) {
+                    handleFiles(e.dataTransfer.files);
+                }
+            });
+            
+            // Handle drag over
+            imageDropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                imageDropZone.classList.add('drag-over');
+            });
+            
+            // Handle drag leave
+            imageDropZone.addEventListener('dragleave', () => {
+                imageDropZone.classList.remove('drag-over');
+            });
+            
+            // Handle click to browse files
+            imageDropZone.addEventListener('click', () => {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'image/*';
+                input.multiple = true;
+                input.onchange = (e) => {
+                    handleFiles(e.target.files);
+                };
+                input.click();
+            });
+            
+            // Handle file selection
+            function handleFiles(files) {
+                Array.from(files).forEach(file => {
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            const img = document.createElement('img');
+                            img.src = e.target.result;
+                            
+                            const container = document.createElement('div');
+                            container.className = 'uploaded-image';
+                            container.appendChild(img);
+                            
+                            const removeBtn = document.createElement('button');
+                            removeBtn.className = 'remove-image';
+                            removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+                            removeBtn.onclick = () => {
+                                container.remove();
+                            };
+                            
+                            container.appendChild(removeBtn);
+                            uploadedImages.appendChild(container);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+            
+            // Make images sortable
+            Sortable.create(uploadedImages, {
+                animation: 150,
+                ghostClass: 'sortable-ghost',
+                chosenClass: 'sortable-chosen'
+            });
+        }
+        
+        // Initialize image upload
+        initImageUpload();
+        
+        // Update Header Images
+        updateHeaderImagesBtn.addEventListener('click', () => {
+            const images = [];
+            uploadedImages.querySelectorAll('.uploaded-image img').forEach(img => {
+                images.push(img.src);
+            });
+            
+            if (images.length > 0) {
+                leagueData.images = images;
+                renderSlider();
+                saveData();
+                alert('Header images updated successfully!');
+            } else {
+                alert('Please upload at least one image.');
+            }
+        });
+        
+        // Render slider
+        function renderSlider() {
+            const slider = document.getElementById('slider');
+            slider.innerHTML = '';
+            
+            if (leagueData.images.length === 0) {
+                slider.innerHTML = '<div class="slide" style="background-color: #ddd; display: flex; align-items: center; justify-content: center; color: #666;">No images uploaded</div>';
+                return;
+            }
+            
+            leagueData.images.forEach((image, index) => {
+                const slide = document.createElement('div');
+                slide.className = 'slide';
+                slide.style.backgroundImage = `url(${image})`;
+                slide.style.backgroundSize = 'cover';
+                slide.style.backgroundPosition = 'center';
+                
+                const content = document.createElement('div');
+                content.className = 'slide-content';
+                content.innerHTML = `
+                    <h2>${leagueData.name}</h2>
+                    <p>Follow all the action from this season</p>
+                `;
+                
+                slide.appendChild(content);
+                slider.appendChild(slide);
+            });
+            
+            // Create dots
+            const dotsContainer = document.getElementById('sliderDots');
+            dotsContainer.innerHTML = '';
+            leagueData.images.forEach((_, index) => {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                dot.dataset.index = index;
+                dot.addEventListener('click', () => {
+                    currentSlide = index;
+                    updateSlider();
+                });
+                dotsContainer.appendChild(dot);
+            });
+            
+            // Set first dot as active
+            if (dotsContainer.children.length > 0) {
+                dotsContainer.children[0].classList.add('active');
+            }
+            
+            currentSlide = 0;
+            updateSlider();
+        }
+        
+        // Update slider
+        let currentSlide = 0;
+        function updateSlider() {
+            const slider = document.getElementById('slider');
+            slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+            
+            // Update dots
+            document.querySelectorAll('.dot').forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide);
+            });
+        }
+        
+        // Previous/Next buttons
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            currentSlide = (currentSlide - 1 + leagueData.images.length) % leagueData.images.length;
+            updateSlider();
+        });
+        
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            currentSlide = (currentSlide + 1) % leagueData.images.length;
+            updateSlider();
+        });
+        
+        // Auto slide
+        setInterval(() => {
+            currentSlide = (currentSlide + 1) % leagueData.images.length;
+            updateSlider();
+        }, 5000);
+        
+        // Populate teams in dropdowns
+        function populateTeamDropdowns(selectElement) {
+            selectElement.innerHTML = '<option value="">Select team</option>';
+            leagueData.teams.forEach(team => {
+                const option = document.createElement('option');
+                option.value = team.name;
+                option.textContent = team.name;
+                selectElement.appendChild(option);
+            });
+        }
+        
+        // Render teams
+        function renderTeams() {
+            if (leagueData.teams.length === 0) {
+                teamsGrid.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-users"></i>
+                        <p>No teams added yet</p>
+                        <p>Login as admin to add teams</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            teamsGrid.innerHTML = '';
+            
+            leagueData.teams.forEach(team => {
+                const teamCard = document.createElement('div');
+                teamCard.className = 'team-card';
+                teamCard.innerHTML = `
+                    <div class="team-logo">
+                        <img src="${team.logo || 'https://via.placeholder.com/100'}" alt="${team.name}">
+                    </div>
+                    <div class="team-name">${team.name}</div>
+                `;
+                teamsGrid.appendChild(teamCard);
+            });
+        }
+        
+        // Edit teams functionality
+        editTeamsBtn.addEventListener('click', () => {
+            teamEditor.classList.add('active');
+            editTeamsBtn.style.display = 'none';
+            saveTeamsBtn.style.display = 'block';
+            cancelTeamEditBtn.style.display = 'block';
+        });
+        
+        saveTeamsBtn.addEventListener('click', () => {
+            // Save any changes made to teams
+            saveData();
+            alert('Teams saved successfully!');
+            teamEditor.classList.remove('active');
+            editTeamsBtn.style.display = 'block';
+            saveTeamsBtn.style.display = 'none';
+            cancelTeamEditBtn.style.display = 'none';
+            renderTeams();
+        });
+        
+        cancelTeamEditBtn.addEventListener('click', () => {
+            teamEditor.classList.remove('active');
+            editTeamsBtn.style.display = 'block';
+            saveTeamsBtn.style.display = 'none';
+            cancelTeamEditBtn.style.display = 'none';
+        });
+        
+        // Add team button
+        addTeamBtn.addEventListener('click', () => {
+            const teamName = newTeamName.value.trim();
+            const teamLogo = teamImagePreview.querySelector('img')?.src || '';
+            
+            if (teamName) {
+                const newTeam = {
+                    name: teamName,
+                    logo: teamLogo
+                };
+                
+                leagueData.teams.push(newTeam);
+                renderTeams();
+                saveData();
+                
+                // Clear inputs
+                newTeamName.value = '';
+                teamImagePreview.innerHTML = '<i class="fas fa-image"></i>';
+                
+                // Update dropdowns
+                populateTeamDropdowns(fixtureHomeTeamSelect);
+                populateTeamDropdowns(fixtureAwayTeamSelect);
+                populateTeamDropdowns(resultHomeTeamSelect);
+                populateTeamDropdowns(resultAwayTeamSelect);
+                populateTeamDropdowns(adminFixtureHomeTeamSelect);
+                populateTeamDropdowns(adminFixtureAwayTeamSelect);
+                populateTeamDropdowns(adminResultHomeTeamSelect);
+                populateTeamDropdowns(adminResultAwayTeamSelect);
+            } else {
+                alert('Please enter a team name.');
+            }
+        });
+        
+        // Drag and drop for team logo
+        teamImagePreview.addEventListener('click', () => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        teamImagePreview.innerHTML = `<img src="${e.target.result}" alt="Team Logo">`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        });
+        
+        // Format date for display
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+        
+        // Render fixtures in 3 columns
+        function renderFixtures() {
+            if (leagueData.fixtures.length === 0) {
+                fixturesContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-alt"></i>
+                        <p>No fixtures scheduled yet</p>
+                        <p>Login as admin to add fixtures</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            fixturesContainer.innerHTML = '';
+            
+            // Group fixtures by date
+            const groupedFixtures = {};
+            leagueData.fixtures.forEach(fixture => {
+                if (!groupedFixtures[fixture.date]) {
+                    groupedFixtures[fixture.date] = [];
+                }
+                groupedFixtures[fixture.date].push(fixture);
+            });
+            
+            Object.keys(groupedFixtures).forEach(date => {
+                const matchDay = document.createElement('div');
+                matchDay.className = 'match-day';
+                
+                const header = document.createElement('div');
+                header.className = 'match-day-header';
+                header.textContent = formatDate(date);
+                matchDay.appendChild(header);
+                
+                groupedFixtures[date].forEach(fixture => {
+                    const matchDiv = document.createElement('div');
+                    matchDiv.className = 'match';
+                    
+                    matchDiv.innerHTML = `
+                        <div class="match-date">${formatDate(fixture.date)}</div>
+                        <div class="match-venue">${fixture.venue}</div>
+                        <div class="match-teams">
+                            <div class="team">
+                                <div class="team-logo-small">
+                                    <img src="${getTeamLogo(fixture.homeTeam)}" alt="${fixture.homeTeam}">
+                                </div>
+                                <span>${fixture.homeTeam}</span>
+                            </div>
+                            <div class="match-score">-</div>
+                            <div class="team">
+                                <span>${fixture.awayTeam}</span>
+                                <div class="team-logo-small">
+                                    <img src="${getTeamLogo(fixture.awayTeam)}" alt="${fixture.awayTeam}">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="match-status upcoming">${fixture.status}</div>
+                    `;
+                    
+                    matchDay.appendChild(matchDiv);
+                });
+                
+                fixturesContainer.appendChild(matchDay);
+            });
+        }
+        
+        // Get team logo by name
+        function getTeamLogo(teamName) {
+            const team = leagueData.teams.find(t => t.name === teamName);
+            return team ? team.logo : 'https://via.placeholder.com/40';
+        }
+        
+        // Edit fixtures functionality
+        editFixturesBtn.addEventListener('click', () => {
+            // Show the calculator section
+            document.getElementById('fixturesCalculator').style.display = 'block';
+            editFixturesBtn.style.display = 'none';
+            updateFixturesBtn.style.display = 'block';
+            addFixtureBtn.style.display = 'block';
+        });
+        
+        // Add fixture
+        addFixtureBtn.addEventListener('click', () => {
+            const homeTeam = fixtureHomeTeamSelect.value;
+            const awayTeam = fixtureAwayTeamSelect.value;
+            const date = fixtureDate.value;
+            const venue = fixtureVenue.value;
+            
+            if (!homeTeam || !awayTeam) {
+                alert('Please select both home and away teams.');
+                return;
+            }
+            
+            if (!date || !venue) {
+                alert('Please enter a date and venue.');
+                return;
+            }
+            
+            const newFixture = {
+                homeTeam,
+                awayTeam,
+                date,
+                venue,
+                status: "Upcoming"
+            };
+            
+            leagueData.fixtures.push(newFixture);
+            saveData();
+            
+            // Reset form
+            fixtureHomeTeamSelect.value = '';
+            fixtureAwayTeamSelect.value = '';
+            fixtureDate.value = '';
+            fixtureVenue.value = '';
+            
+            // Update displays
+            renderFixtures();
+            alert('Fixture added successfully!');
+        });
+        
+        // Update fixtures
+        updateFixturesBtn.addEventListener('click', () => {
+            // This function updates fixtures based on current data
+            saveData();
+            renderFixtures();
+            alert('Fixtures updated successfully!');
+        });
+        
+        // Render results in 3 columns
+        function renderResults() {
+            if (leagueData.results.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-trophy"></i>
+                        <p>No results recorded yet</p>
+                        <p>Login as admin to add results</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            resultsContainer.innerHTML = '';
+            
+            // Group results by date
+            const groupedResults = {};
+            leagueData.results.forEach(result => {
+                if (!groupedResults[result.date]) {
+                    groupedResults[result.date] = [];
+                }
+                groupedResults[result.date].push(result);
+            });
+            
+            Object.keys(groupedResults).forEach(date => {
+                const matchDay = document.createElement('div');
+                matchDay.className = 'match-day';
+                
+                const header = document.createElement('div');
+                header.className = 'match-day-header';
+                header.textContent = formatDate(date);
+                matchDay.appendChild(header);
+                
+                groupedResults[date].forEach(result => {
+                    const matchDiv = document.createElement('div');
+                    matchDiv.className = 'match';
+                    
+                    matchDiv.innerHTML = `
+                        <div class="match-date">${formatDate(result.date)}</div>
+                        <div class="match-venue">${result.venue}</div>
+                        <div class="match-teams">
+                            <div class="team">
+                                <div class="team-logo-small">
+                                    <img src="${getTeamLogo(result.homeTeam)}" alt="${result.homeTeam}">
+                                </div>
+                                <span>${result.homeTeam}</span>
+                            </div>
+                            <div class="match-score">${result.homeScore} - ${result.awayScore}</div>
+                            <div class="team">
+                                <span>${result.awayTeam}</span>
+                                <div class="team-logo-small">
+                                    <img src="${getTeamLogo(result.awayTeam)}" alt="${result.awayTeam}">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="match-status">${result.status}</div>
+                    `;
+                    
+                    matchDay.appendChild(matchDiv);
+                });
+                
+                resultsContainer.appendChild(matchDay);
+            });
+        }
+        
+        // Edit results functionality
+        editResultsBtn.addEventListener('click', () => {
+            // Show the calculator section
+            document.getElementById('resultsCalculator').style.display = 'block';
+            editResultsBtn.style.display = 'none';
+            calculateStandingsBtn.style.display = 'block';
+            addResultBtn.style.display = 'block';
+        });
+        
+        // Add result
+        addResultBtn.addEventListener('click', () => {
+            const homeTeam = resultHomeTeamSelect.value;
+            const awayTeam = resultAwayTeamSelect.value;
+            const homeScore = parseInt(resultHomeScore.value) || 0;
+            const awayScore = parseInt(resultAwayScore.value) || 0;
+            
+            if (!homeTeam || !awayTeam) {
+                alert('Please select both home and away teams.');
+                return;
+            }
+            
+            if (homeScore < 0 || awayScore < 0) {
+                alert('Scores cannot be negative.');
+                return;
+            }
+            
+            const newResult = {
+                homeTeam,
+                awayTeam,
+                homeScore,
+                awayScore,
+                date: new Date().toISOString().split('T')[0],
+                venue: "TBD",
+                status: "Played"
+            };
+            
+            leagueData.results.push(newResult);
+            saveData();
+            
+            // Update fixture status if it exists
+            const fixture = leagueData.fixtures.find(f => 
+                f.homeTeam === homeTeam && f.awayTeam === awayTeam);
+            if (fixture) {
+                fixture.status = "Played";
+            }
+            
+            // Reset form
+            resultHomeTeamSelect.value = '';
+            resultAwayTeamSelect.value = '';
+            resultHomeScore.value = '0';
+            resultAwayScore.value = '0';
+            
+            // Update displays
+            renderResults();
+            renderFixtures();
+            updateStandings();
+            
+            alert('Match result added successfully!');
+        });
+        
+        // Calculate standings
+        calculateStandingsBtn.addEventListener('click', () => {
+            updateStandings();
+            saveData();
+            alert('Standings calculated successfully!');
+        });
+        
+        // Render standings
+        function renderStandings() {
+            // Check if we have any teams
+            if (leagueData.teams.length === 0) {
+                standingsBody.innerHTML = `
+                    <tr>
+                        <td colspan="11" class="empty-state">
+                            <i class="fas fa-table"></i>
+                            <p>No standings available yet</p>
+                            <p>Add teams and results to generate standings</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            // Calculate standings from results
+            const standings = calculateStandingsFromResults();
+            
+            if (standings.length === 0) {
+                standingsBody.innerHTML = `
+                    <tr>
+                        <td colspan="11" class="empty-state">
+                            <i class="fas fa-table"></i>
+                            <p>No standings available yet</p>
+                            <p>Add results to generate standings</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            standingsBody.innerHTML = '';
+            
+            standings.forEach((team, index) => {
+                const row = document.createElement('tr');
+                
+                // Determine form indicator
+                const formIndicator = team.won > team.lost ? 
+                    '<span class="form-indicator form-w">W</span>' :
+                    team.won === team.lost ? 
+                    '<span class="form-indicator form-d">D</span>' :
+                    '<span class="form-indicator form-l">L</span>';
+                
+                row.innerHTML = `
+                    <td class="position">${index + 1}</td>
+                    <td class="team-cell">
+                        <div class="team-logo-small">
+                            <img src="${getTeamLogo(team.name)}" alt="${team.name}">
+                        </div>
+                        <span>${team.name}</span>
+                    </td>
+                    <td>${team.played}</td>
+                    <td>${team.won}</td>
+                    <td>${team.drawn}</td>
+                    <td>${team.lost}</td>
+                    <td>${team.goalsFor}</td>
+                    <td>${team.goalsAgainst}</td>
+                    <td>${team.goalDifference}</td>
+                    <td>${team.points}</td>
+                    <td>${formIndicator}</td>
+                `;
+                
+                standingsBody.appendChild(row);
+            });
+        }
+        
+        // Calculate standings from results
+        function calculateStandingsFromResults() {
+            // Initialize team stats
+            const teamStats = {};
+            leagueData.teams.forEach(team => {
+                teamStats[team.name] = {
+                    name: team.name,
+                    played: 0,
+                    won: 0,
+                    drawn: 0,
+                    lost: 0,
+                    goalsFor: 0,
+                    goalsAgainst: 0,
+                    goalDifference: 0,
+                    points: 0
+                };
+            });
+            
+            // Process results
+            leagueData.results.forEach(result => {
+                const homeTeam = result.homeTeam;
+                const awayTeam = result.awayTeam;
+                const homeScore = result.homeScore;
+                const awayScore = result.awayScore;
+                
+                // Update played matches
+                if (teamStats[homeTeam]) teamStats[homeTeam].played++;
+                if (teamStats[awayTeam]) teamStats[awayTeam].played++;
+                
+                // Update goals
+                if (teamStats[homeTeam]) {
+                    teamStats[homeTeam].goalsFor += homeScore;
+                    teamStats[homeTeam].goalsAgainst += awayScore;
+                }
+                if (teamStats[awayTeam]) {
+                    teamStats[awayTeam].goalsFor += awayScore;
+                    teamStats[awayTeam].goalsAgainst += homeScore;
+                }
+                
+                // Update match results
+                if (homeScore > awayScore) {
+                    // Home team wins
+                    if (teamStats[homeTeam]) {
+                        teamStats[homeTeam].won++;
+                        teamStats[homeTeam].points += 3;
+                    }
+                    if (teamStats[awayTeam]) {
+                        teamStats[awayTeam].lost++;
+                    }
+                } else if (awayScore > homeScore) {
+                    // Away team wins
+                    if (teamStats[awayTeam]) {
+                        teamStats[awayTeam].won++;
+                        teamStats[awayTeam].points += 3;
+                    }
+                    if (teamStats[homeTeam]) {
+                        teamStats[homeTeam].lost++;
+                    }
+                } else {
+                    // Draw
+                    if (teamStats[homeTeam]) {
+                        teamStats[homeTeam].drawn++;
+                        teamStats[homeTeam].points += 1;
+                    }
+                    if (teamStats[awayTeam]) {
+                        teamStats[awayTeam].drawn++;
+                        teamStats[awayTeam].points += 1;
+                    }
+                }
+            });
+            
+            // Calculate goal difference
+            Object.values(teamStats).forEach(team => {
+                team.goalDifference = team.goalsFor - team.goalsAgainst;
+            });
+            
+            // Convert to array and sort
+            const standingsArray = Object.values(teamStats);
+            standingsArray.sort((a, b) => {
+                // Sort by points (descending)
+                if (b.points !== a.points) return b.points - a.points;
+                // Then by goal difference (descending)
+                if (b.goalDifference !== a.goalDifference) return b.goalDifference - a.goalDifference;
+                // Then by goals for (descending)
+                return b.goalsFor - a.goalsFor;
+            });
+            
+            return standingsArray;
+        }
+        
+        // Update standings when results are added
+        function updateStandings() {
+            renderStandings();
+        }
+        
+        // Render scorers
+        function renderScorers() {
+            if (leagueData.scorers.length === 0) {
+                scorersList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-futbol"></i>
+                        <p>No scorers added yet</p>
+                        <p>Login as admin to add scorers</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            scorersList.innerHTML = '';
+            
+            leagueData.scorers.forEach(scorer => {
+                const scorerItem = document.createElement('div');
+                scorerItem.className = 'scorer-item';
+                scorerItem.innerHTML = `
+                    <div class="player-photo">
+                        <img src="${scorer.photo || 'https://via.placeholder.com/60'}" alt="${scorer.name}">
+                    </div>
+                    <div class="player-info">
+                        <div class="player-name">${scorer.name}</div>
+                        <div class="player-club">${scorer.club}</div>
+                        <div class="player-stats">${scorer.goals} Goals</div>
+                    </div>
+                `;
+                scorersList.appendChild(scorerItem);
+            });
+        }
+        
+        // Render disciplinary
+        function renderDisciplinary() {
+            if (leagueData.disciplinary.length === 0) {
+                disciplinaryList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>No disciplinary records added yet</p>
+                        <p>Login as admin to add records</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            disciplinaryList.innerHTML = '';
+            
+            leagueData.disciplinary.forEach(record => {
+                const item = document.createElement('div');
+                item.className = 'disciplinary-item';
+                item.innerHTML = `
+                    <div class="player-photo">
+                        <img src="${record.photo || 'https://via.placeholder.com/60'}" alt="${record.name}">
+                    </div>
+                    <div class="player-info">
+                        <div class="player-name">${record.name}</div>
+                        <div class="player-club">${record.club}</div>
+                        <div class="player-stats">${record.cards}</div>
+                    </div>
+                `;
+                disciplinaryList.appendChild(item);
+            });
+        }
+        
+        // Render contacts
+        function renderContacts() {
+            if (!leagueData.contacts.address && !leagueData.contacts.phone && 
+                !leagueData.contacts.email && !leagueData.contacts.hours) {
+                contactInfo.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-address-book"></i>
+                        <p>Contact information not available</p>
+                        <p>Login as admin to add contact details</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            contactInfo.innerHTML = `
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="contact-details">
+                        <h3>Address</h3>
+                        <p>${leagueData.contacts.address || 'Not provided'}</p>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <div class="contact-details">
+                        <h3>Phone</h3>
+                        <p>${leagueData.contacts.phone || 'Not provided'}</p>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="contact-details">
+                        <h3>Email</h3>
+                        <p>${leagueData.contacts.email || 'Not provided'}</p>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="contact-details">
+                        <h3>Office Hours</h3>
+                        <p>${leagueData.contacts.hours || 'Not provided'}</p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Edit contacts functionality - FIXED
+        editContactsBtn.addEventListener('click', () => {
+            // Populate form fields with current contact info
+            editAddress.value = leagueData.contacts.address;
+            editPhone.value = leagueData.contacts.phone;
+            editEmail.value = leagueData.contacts.email;
+            editHours.value = leagueData.contacts.hours;
+            
+            // Show the editor and hide the edit button
+            contactEditor.classList.add('active');
+            editContactsBtn.style.display = 'none';
+        });
+        
+        // Save contacts - FIXED
+        saveContactsBtn.addEventListener('click', () => {
+            // Update contact info with values from editor
+            leagueData.contacts.address = editAddress.value;
+            leagueData.contacts.phone = editPhone.value;
+            leagueData.contacts.email = editEmail.value;
+            leagueData.contacts.hours = editHours.value;
+            
+            // Update the display
+            renderContacts();
+            saveData();
+            
+            // Hide the editor and show the edit button
+            contactEditor.classList.remove('active');
+            editContactsBtn.style.display = 'block';
+            
+            alert('Contact information updated successfully!');
+        });
+        
+        // Cancel contacts editing - FIXED
+        cancelContactsBtn.addEventListener('click', () => {
+            // Hide the editor and show the edit button
+            contactEditor.classList.remove('active');
+            editContactsBtn.style.display = 'block';
+        });
+        
+        // Admin panel functions
+        adminEditTeamsBtn.addEventListener('click', () => {
+            adminTeamEditor.classList.add('active');
+            adminEditTeamsBtn.style.display = 'none';
+            adminSaveTeamsBtn.style.display = 'block';
+            adminCancelTeamEditBtn.style.display = 'block';
+        });
+        
+        adminSaveTeamsBtn.addEventListener('click', () => {
+            // Save any changes made to teams
+            saveData();
+            alert('Teams saved successfully!');
+            adminTeamEditor.classList.remove('active');
+            adminEditTeamsBtn.style.display = 'block';
+            adminSaveTeamsBtn.style.display = 'none';
+            adminCancelTeamEditBtn.style.display = 'none';
+            renderTeams();
+            populateTeamDropdowns(fixtureHomeTeamSelect);
+            populateTeamDropdowns(fixtureAwayTeamSelect);
+            populateTeamDropdowns(resultHomeTeamSelect);
+            populateTeamDropdowns(resultAwayTeamSelect);
+            populateTeamDropdowns(adminFixtureHomeTeamSelect);
+            populateTeamDropdowns(adminFixtureAwayTeamSelect);
+            populateTeamDropdowns(adminResultHomeTeamSelect);
+            populateTeamDropdowns(adminResultAwayTeamSelect);
+        });
+        
+        adminCancelTeamEditBtn.addEventListener('click', () => {
+            adminTeamEditor.classList.remove('active');
+            adminEditTeamsBtn.style.display = 'block';
+            adminSaveTeamsBtn.style.display = 'none';
+            adminCancelTeamEditBtn.style.display = 'none';
+        });
+        
+        // Add team button in admin panel
+        adminAddTeamBtn.addEventListener('click', () => {
+            const teamName = adminNewTeamName.value.trim();
+            const teamLogo = adminTeamImagePreview.querySelector('img')?.src || '';
+            
+            if (teamName) {
+                const newTeam = {
+                    name: teamName,
+                    logo: teamLogo
+                };
+                
+                leagueData.teams.push(newTeam);
+                renderTeams();
+                saveData();
+                
+                // Clear inputs
+                adminNewTeamName.value = '';
+                adminTeamImagePreview.innerHTML = '<i class="fas fa-image"></i>';
+                
+                // Update dropdowns
+                populateTeamDropdowns(fixtureHomeTeamSelect);
+                populateTeamDropdowns(fixtureAwayTeamSelect);
+                populateTeamDropdowns(resultHomeTeamSelect);
+                populateTeamDropdowns(resultAwayTeamSelect);
+                populateTeamDropdowns(adminFixtureHomeTeamSelect);
+                populateTeamDropdowns(adminFixtureAwayTeamSelect);
+                populateTeamDropdowns(adminResultHomeTeamSelect);
+                populateTeamDropdowns(adminResultAwayTeamSelect);
+                
+                alert('Team added successfully!');
+            } else {
+                alert('Please enter a team name.');
+            }
+        });
+        
+        // Drag and drop for team logo in admin panel
+        adminTeamImagePreview.addEventListener('click', () => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        adminTeamImagePreview.innerHTML = `<img src="${e.target.result}" alt="Team Logo">`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        });
+        
+        // Add fixture in admin panel
+        adminAddFixtureBtn.addEventListener('click', () => {
+            const homeTeam = adminFixtureHomeTeamSelect.value;
+            const awayTeam = adminFixtureAwayTeamSelect.value;
+            const date = adminFixtureDate.value;
+            const venue = adminFixtureVenue.value;
+            
+            if (!homeTeam || !awayTeam) {
+                alert('Please select both home and away teams.');
+                return;
+            }
+            
+            if (!date || !venue) {
+                alert('Please enter a date and venue.');
+                return;
+            }
+            
+            const newFixture = {
+                homeTeam,
+                awayTeam,
+                date,
+                venue,
+                status: "Upcoming"
+            };
+            
+            leagueData.fixtures.push(newFixture);
+            saveData();
+            
+            // Reset form
+            adminFixtureHomeTeamSelect.value = '';
+            adminFixtureAwayTeamSelect.value = '';
+            adminFixtureDate.value = '';
+            adminFixtureVenue.value = '';
+            
+            // Update displays
+            renderFixtures();
+            alert('Fixture added successfully!');
+        });
+        
+        // Update fixtures in admin panel
+        adminUpdateFixturesBtn.addEventListener('click', () => {
+            // This function updates fixtures based on current data
+            saveData();
+            renderFixtures();
+            alert('Fixtures updated successfully!');
+        });
+        
+        // Add result in admin panel
+        adminAddResultBtn.addEventListener('click', () => {
+            const homeTeam = adminResultHomeTeamSelect.value;
+            const awayTeam = adminResultAwayTeamSelect.value;
+            const homeScore = parseInt(adminResultHomeScore.value) || 0;
+            const awayScore = parseInt(adminResultAwayScore.value) || 0;
+            
+            if (!homeTeam || !awayTeam) {
+                alert('Please select both home and away teams.');
+                return;
+            }
+            
+            if (homeScore < 0 || awayScore < 0) {
+                alert('Scores cannot be negative.');
+                return;
+            }
+            
+            const newResult = {
+                homeTeam,
+                awayTeam,
+                homeScore,
+                awayScore,
+                date: new Date().toISOString().split('T')[0],
+                venue: "TBD",
+                status: "Played"
+            };
+            
+            leagueData.results.push(newResult);
+            saveData();
+            
+            // Update fixture status if it exists
+            const fixture = leagueData.fixtures.find(f => 
+                f.homeTeam === homeTeam && f.awayTeam === awayTeam);
+            if (fixture) {
+                fixture.status = "Played";
+            }
+            
+            // Reset form
+            adminResultHomeTeamSelect.value = '';
+            adminResultAwayTeamSelect.value = '';
+            adminResultHomeScore.value = '0';
+            adminResultAwayScore.value = '0';
+            
+            // Update displays
+            renderResults();
+            renderFixtures();
+            updateStandings();
+            
+            alert('Match result added successfully!');
+        });
+        
+        // Calculate standings in admin panel
+        adminCalculateStandingsBtn.addEventListener('click', () => {
+            updateStandings();
+            saveData();
+            alert('Standings calculated successfully!');
+        });
+        
+        // Edit scorers functionality
+        editScorersBtn.addEventListener('click', () => {
+            scorerEditor.classList.add('active');
+            editScorersBtn.style.display = 'none';
+            saveScorersBtn.style.display = 'block';
+            cancelScorerEditBtn.style.display = 'block';
+        });
+        
+        saveScorersBtn.addEventListener('click', () => {
+            // Save any changes made to scorers
+            saveData();
+            alert('Scorers saved successfully!');
+            scorerEditor.classList.remove('active');
+            editScorersBtn.style.display = 'block';
+            saveScorersBtn.style.display = 'none';
+            cancelScorerEditBtn.style.display = 'none';
+            renderScorers();
+        });
+        
+        cancelScorerEditBtn.addEventListener('click', () => {
+            scorerEditor.classList.remove('active');
+            editScorersBtn.style.display = 'block';
+            saveScorersBtn.style.display = 'none';
+            cancelScorerEditBtn.style.display = 'none';
+        });
+        
+        // Add scorer button
+        addScorerBtn.addEventListener('click', () => {
+            const scorerName = newScorerName.value.trim();
+            const scorerClub = newScorerClub.value.trim();
+            const scorerPhoto = scorerImagePreview.querySelector('img')?.src || '';
+            const scorerGoals = parseInt(newScorerGoals.value) || 0;
+            
+            if (scorerName && scorerClub) {
+                const newScorer = {
+                    name: scorerName,
+                    club: scorerClub,
+                    goals: scorerGoals,
+                    photo: scorerPhoto
+                };
+                
+                leagueData.scorers.push(newScorer);
+                renderScorers();
+                saveData();
+                
+                // Clear inputs
+                newScorerName.value = '';
+                newScorerClub.value = '';
+                scorerImagePreview.innerHTML = '<i class="fas fa-image"></i>';
+                newScorerGoals.value = '0';
+                
+                alert('Scorer added successfully!');
+            } else {
+                alert('Please enter player name and club.');
+            }
+        });
+        
+        // Drag and drop for scorer photo
+        scorerImagePreview.addEventListener('click', () => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        scorerImagePreview.innerHTML = `<img src="${e.target.result}" alt="Player Photo">`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        });
+        
+        // Edit disciplinary records functionality
+        editDisciplinaryBtn.addEventListener('click', () => {
+            disciplinaryEditor.classList.add('active');
+            editDisciplinaryBtn.style.display = 'none';
+            saveDisciplinaryBtn.style.display = 'block';
+            cancelDisciplinaryEditBtn.style.display = 'block';
+        });
+        
+        saveDisciplinaryBtn.addEventListener('click', () => {
+            // Save any changes made to disciplinary records
+            saveData();
+            alert('Disciplinary records saved successfully!');
+            disciplinaryEditor.classList.remove('active');
+            editDisciplinaryBtn.style.display = 'block';
+            saveDisciplinaryBtn.style.display = 'none';
+            cancelDisciplinaryEditBtn.style.display = 'none';
+            renderDisciplinary();
+        });
+        
+        cancelDisciplinaryEditBtn.addEventListener('click', () => {
+            disciplinaryEditor.classList.remove('active');
+            editDisciplinaryBtn.style.display = 'block';
+            saveDisciplinaryBtn.style.display = 'none';
+            cancelDisciplinaryEditBtn.style.display = 'none';
+        });
+        
+        // Add disciplinary record button
+        addDisciplinaryBtn.addEventListener('click', () => {
+            const disciplinaryName = newDisciplinaryName.value.trim();
+            const disciplinaryClub = newDisciplinaryClub.value.trim();
+            const disciplinaryPhoto = disciplinaryImagePreview.querySelector('img')?.src || '';
+            const cardType = disciplinaryCardType.value;
+            
+            if (disciplinaryName && disciplinaryClub) {
+                const newRecord = {
+                    name: disciplinaryName,
+                    club: disciplinaryClub,
+                    cards: cardType,
+                    photo: disciplinaryPhoto
+                };
+                
+                leagueData.disciplinary.push(newRecord);
+                renderDisciplinary();
+                saveData();
+                
+                // Clear inputs
+                newDisciplinaryName.value = '';
+                newDisciplinaryClub.value = '';
+                disciplinaryImagePreview.innerHTML = '<i class="fas fa-image"></i>';
+                disciplinaryCardType.value = 'Yellow';
+                
+                alert('Disciplinary record added successfully!');
+            } else {
+                alert('Please enter player name and club.');
+            }
+        });
+        
+        // Drag and drop for disciplinary photo
+        disciplinaryImagePreview.addEventListener('click', () => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        disciplinaryImagePreview.innerHTML = `<img src="${e.target.result}" alt="Player Photo">`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        });
+        
+        // Admin panel contacts update - FIXED
+        adminUpdateContactsBtn.addEventListener('click', () => {
+            leagueData.contacts.address = adminAddress.value;
+            leagueData.contacts.phone = adminPhone.value;
+            leagueData.contacts.email = adminEmail.value;
+            leagueData.contacts.hours = adminHours.value;
+            
+            renderContacts();
+            saveData();
+            alert('Contact information updated successfully!');
+        });
+        
+        // Populate team dropdowns initially
+        populateTeamDropdowns(fixtureHomeTeamSelect);
+        populateTeamDropdowns(fixtureAwayTeamSelect);
+        populateTeamDropdowns(resultHomeTeamSelect);
+        populateTeamDropdowns(resultAwayTeamSelect);
+        populateTeamDropdowns(adminFixtureHomeTeamSelect);
+        populateTeamDropdowns(adminFixtureAwayTeamSelect);
+        populateTeamDropdowns(adminResultHomeTeamSelect);
+        populateTeamDropdowns(adminResultAwayTeamSelect);
+        
+        // Initial rendering
+        loadData(); // Load data from localStorage
+        renderTeams();
+        renderFixtures();
+        renderResults();
+        renderStandings();
+        renderScorers();
+        renderDisciplinary();
+        renderContacts();
+        renderSlider();
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === loginModal) {
+                loginModal.style.display = 'none';
+            }
+            if (e.target === headerLogoModal) {
+                headerLogoModal.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
